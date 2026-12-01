@@ -1,0 +1,401 @@
+version : 2
+
+models:
+  - name: stg_type_emprunteur
+    description: "Données nettoyées provenant de la table tb_type_emprunteur de bronze"
+    columns:
+      - name: cd_type_emprunteur
+        description: "Code du type d’emprunteur"
+        tests:
+          - not_null
+          - unique
+      - name: lb_type_emprunteur
+        description: "Libellé du type d’emprunteur"
+        tests:
+          - not_null
+
+  - name: stg_type_emprunteur_rejected
+    description: "Données rejetées provenant de la table tb_type_emprunteur de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: cd_type_emprunteur
+        description: "Code du type d’emprunteur"
+      - name: lb_type_emprunteur
+        description: "Libellé du type d’emprunteur"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_statut_emprunteur
+    description: "Données nettoyées provenant de la table tb_statut_emprunteur de bronze"
+    columns:
+      - name: cd_statut_emprunteur
+        description: "Code du statut de l’emprunteur"
+        tests:
+          - not_null
+          - unique
+      - name: lb_statut_emprunteur
+        description: "Libellé du statut de l’emprunteur"
+        tests:
+          - not_null
+
+  - name: stg_statut_emprunteur_rejected
+    description: "Données rejetées provenant de la table tb_statut_emprunteur de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: cd_statut_emprunteur
+        description: "Code du statut de l’emprunteur"
+      - name: lb_statut_emprunteur
+        description: "Libellé du statut de l’emprunteur"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_type_pret
+    description: "Données nettoyées provenant de la table tb_type_pret de bronze"
+    columns:
+      - name: cd_type_pret
+        description: "Code du type de prêt"
+        tests:
+          - not_null
+          - unique
+      - name: lb_type_pret
+        description: "Libellé du type de prêt"
+        tests:
+          - not_null
+
+  - name: stg_type_pret_rejected
+    description: "Données rejetées provenant de la table tb_type_pret de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: cd_type_pret
+        description: "Code du type de prêt"
+      - name: lb_type_pret
+        description: "Libellé du type de prêt"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_statut_pret
+    description: "Données nettoyées provenant de la table tb_statut_pret de bronze"
+    columns:
+      - name: cd_statut_pret
+        description: "Code du statut du prêt"
+        tests:
+          - not_null
+          - unique
+      - name: lb_statut_pret
+        description: "Libellé du statut du prêt"
+        tests:
+          - not_null
+
+  - name: stg_statut_pret_rejected
+    description: "Données rejetées provenant de la table tb_statut_pret de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: cd_statut_pret
+        description: "Code du statut du prêt"
+      - name: lb_statut_pret
+        description: "Libellé du statut du prêt"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_periodicite_remboursement
+    description: "Données nettoyées provenant de la table tb_periodicite_remboursement de bronze"
+    columns:
+      - name: cd_periodicite_remboursement
+        description: "Code de la périodicité de remboursement"
+        tests:
+          - not_null
+          - unique
+      - name: lb_periodicite_remboursement
+        description: "Libellé de la périodicité de remboursement"
+        tests:
+          - not_null
+
+  - name: stg_periodicite_remboursement_rejected
+    description: "Données rejetées provenant de la table tb_periodicite_remboursement de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: cd_periodicite_remboursement
+        description: "Code de la périodicité de remboursement"
+      - name: lb_periodicite_remboursement
+        description: "Libellé de la périodicité de remboursement"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_mode_remboursement
+    description: "Données nettoyées provenant de la table tb_mode_remboursement de bronze"
+    columns:
+      - name: cd_mode_remboursement
+        description: "Code du mode de remboursement"
+        tests:
+          - not_null
+          - unique
+      - name: lb_mode_remboursement
+        description: "Libellé du mode de remboursement"
+        tests:
+          - not_null
+
+  - name: stg_mode_remboursement_rejected
+    description: "Données rejetées provenant de la table tb_mode_remboursement de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: cd_mode_remboursement
+        description: "Code du mode de remboursement"
+      - name: lb_mode_remboursement
+        description: "Libellé du mode de remboursement"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_emprunteur
+    description: "Données nettoyées provenant de la table tb_emprunteur de bronze"
+    columns:
+      - name: id_emprunteur
+        description: "Identifiant de l’emprunteur"
+        tests:
+          - not_null
+          - unique
+      - name: lb_civilite_emprunteur
+        description: "Civilité de l’emprunteur"
+      - name: lb_nom_emprunteur
+        description: "Nom de l’emprunteur"
+        tests:
+          - not_null
+      - name: lb_prenom_emprunteur
+        description: "Prénom de l’emprunteur"
+        tests:
+          - not_null
+      - name: dt_naissance_emprunteur
+        description: "Date de naissance de l’emprunteur"
+        tests:
+          - not_null
+      - name: lb_email_emprunteur
+        description: "Adresse électronique de l’emprunteur"
+      - name: cd_postal_emprunteur
+        description: "Code postal de l’emprunteur"
+      - name: cd_type_emprunteur
+        description: "Code du type d’emprunteur"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_type_emprunteur')
+                field: cd_type_emprunteur
+      - name: cd_statut_emprunteur
+        description: "Code du statut de l’emprunteur"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_statut_emprunteur')
+                field: cd_statut_emprunteur
+
+  - name: stg_emprunteur_rejected
+    description: "Données rejetées provenant de la table tb_emprunteur de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: id_emprunteur
+        description: "Identifiant de l’emprunteur"
+      - name: lb_civilite_emprunteur
+        description: "Civilité de l’emprunteur"
+      - name: lb_nom_emprunteur
+        description: "Nom de l’emprunteur"
+      - name: lb_prenom_emprunteur
+        description: "Prénom de l’emprunteur"
+      - name: dt_naissance_emprunteur
+        description: "Date de naissance de l’emprunteur"
+      - name: lb_email_emprunteur
+        description: "Adresse électronique de l’emprunteur"
+      - name: cd_postal_emprunteur
+        description: "Code postal de l’emprunteur"
+      - name: cd_type_emprunteur
+        description: "Code du type d’emprunteur"
+      - name: cd_statut_emprunteur
+        description: "Code du statut de l’emprunteur"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_pret
+    description: "Données nettoyées provenant de la table tb_pret de bronze"
+    columns:
+      - name: id_pret
+        description: "Identifiant du prêt"
+        tests:
+          - not_null
+          - unique
+      - name: dt_pret
+        description: "Date du prêt"
+        tests:
+          - not_null
+      - name: mt_pret
+        description: "Montant du prêt en euros"
+        tests:
+          - not_null
+      - name: nb_duree_remboursement
+        description: "Durée de remboursement"
+        tests:
+          - not_null
+      - name: tx_interet_pret
+        description: "Taux d’intérêt du prêt en pourcentage"
+        tests:
+          - not_null
+      - name: cd_type_pret
+        description: "Code du type de prêt"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_type_pret')
+                field: cd_type_pret
+      - name: id_emprunteur
+        description: "Identifiant de l’emprunteur"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_emprunteur')
+                field: id_emprunteur
+      - name: cd_statut_pret
+        description: "Code du statut du prêt"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_statut_pret')
+                field: cd_statut_pret
+      - name: cd_periodicite_remboursement
+        description: "Code de la périodicité de remboursement"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_periodicite_remboursement')
+                field: cd_periodicite_remboursement
+
+  - name: stg_pret_rejected
+    description: "Données rejetées provenant de la table tb_pret de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: id_pret
+        description: "Identifiant du prêt"
+      - name: dt_pret
+        description: "Date du prêt"
+      - name: mt_pret
+        description: "Montant du prêt en euros"
+      - name: nb_duree_remboursement
+        description: "Durée de remboursement"
+      - name: tx_interet_pret
+        description: "Taux d’intérêt du prêt en pourcentage"
+      - name: cd_type_pret
+        description: "Code du type de prêt"
+      - name: id_emprunteur
+        description: "Identifiant de l’emprunteur"
+      - name: cd_statut_pret
+        description: "Code du statut du prêt"
+      - name: cd_periodicite_remboursement
+        description: "Code de la périodicité de remboursement"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"
+
+  - name: stg_remboursement
+    description: "Données nettoyées provenant de la table tb_remboursement de bronze"
+    columns:
+      - name: id_remboursement
+        description: "Identifiant du remboursement"
+        tests:
+          - not_null
+          - unique
+      - name: dt_remboursement
+        description: "Date du remboursement"
+        tests:
+          - not_null
+      - name: mt_rembourse
+        description: "Montant remboursé en euros"
+        tests:
+          - not_null
+      - name: mt_capital_paye
+        description: "Montant du capital payé en euros"
+        tests:
+          - not_null
+      - name: mt_interet_paye
+        description: "Montant des intérêts payés en euros"
+        tests:
+          - not_null
+      - name: cd_mode_remboursement
+        description: "Code du mode de remboursement"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_mode_remboursement')
+                field: cd_mode_remboursement
+      - name: id_pret
+        description: "Identifiant du prêt"
+        tests:
+          - not_null
+          - relationships:
+              config:
+                severity: warn
+              arguments:
+                to: ref('stg_pret')
+                field: id_pret
+
+  - name: stg_remboursement_rejected
+    description: "Données rejetées provenant de la table tb_remboursement de bronze"
+    columns:
+      - name: rejection_id
+        description: "Clé unique de la ligne rejetée"
+      - name: rejected_raison
+        description: "Raison du rejet de la ligne"
+      - name: id_remboursement
+        description: "Identifiant du remboursement"
+      - name: dt_remboursement
+        description: "Date du remboursement"
+      - name: mt_rembourse
+        description: "Montant remboursé en euros"
+      - name: mt_capital_paye
+        description: "Montant du capital payé en euros"
+      - name: mt_interet_paye
+        description: "Montant des intérêts payés en euros"
+      - name: cd_mode_remboursement
+        description: "Code du mode de remboursement"
+      - name: id_pret
+        description: "Identifiant du prêt"
+      - name: rejected_at
+        description: "Date de rejet de la ligne"

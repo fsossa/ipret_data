@@ -1,0 +1,34 @@
+version: 2
+
+unit_tests:
+  - name: emprunteur_gold_joint_la_geographie_par_cle_postale
+    description: "Deux codes postaux dans le même département ne multiplient pas les versions. Une clé absente laisse la géographie à NULL."
+    model: gold_dim_emprunteur
+    given:
+      - input: ref('dim_emprunteur')
+        rows:
+          - {id_dim_emprunteur: 11, id_emprunteur: E01, id_dim_postal_code: 1, id_dim_type_emprunteur: 21, id_dim_statut_emprunteur: 31}
+          - {id_dim_emprunteur: 12, id_emprunteur: E02, id_dim_postal_code: 9, id_dim_type_emprunteur: 21, id_dim_statut_emprunteur: 31}
+      - input: ref('dim_postal_code')
+        rows:
+          - {id_dim_postal_code: 1, cd_postal: '75001', id_dim_department: 41}
+          - {id_dim_postal_code: 2, cd_postal: '75002', id_dim_department: 41}
+      - input: ref('dim_department')
+        rows:
+          - {id_dim_department: 41, cd_department: '75', department_name: Paris, id_dim_region: 51}
+      - input: ref('dim_region')
+        rows:
+          - {id_dim_region: 51, cd_region: '11', region_name: Île-de-France, id_dim_country: 1}
+      - input: ref('dim_country')
+        rows:
+          - {id_dim_country: 1, cd_country: FR, lib_country: France}
+      - input: ref('dim_type_emprunteur')
+        rows:
+          - {id_dim_type_emprunteur: 21, cd_type_emprunteur: PART, lb_type_emprunteur: Particulier}
+      - input: ref('dim_statut_emprunteur')
+        rows:
+          - {id_dim_statut_emprunteur: 31, cd_statut_emprunteur: ACTIF, lb_statut_emprunteur: Actif}
+    expect:
+      rows:
+        - {id_dim_emprunteur: 11, id_dim_postal_code: 1, cd_department: '75', cd_region: '11', cd_country: FR}
+        - {id_dim_emprunteur: 12, id_dim_postal_code: 9, cd_department: null, cd_region: null, cd_country: null}

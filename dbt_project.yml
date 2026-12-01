@@ -1,0 +1,34 @@
+name: ipret
+
+version: 1.0.0
+
+profile: ipret
+
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  ipret: 
+    FILE_ZONE_GEOGRAPHIQUE:
+      +delimiter: '|'
+
+models:
+  ipret:
+    +static_analysis: strict
+    # Materialize staging models as views, and marts as tables
+    staging:
+      +materialized: view
+    silver: 
+      +materialized: table
+      +schema: silver
+    gold: 
+      +materialized: table
+      +schema: gold

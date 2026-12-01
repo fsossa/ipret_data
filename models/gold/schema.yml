@@ -1,0 +1,183 @@
+version : 2
+
+models:
+  - name: gold_dim_calendar
+    description: "Données provenant de la table dim_calendar de silver sur la période des prêts et des remboursements"
+    columns:
+      - name: id_dim_calendar
+        description: "Identifiant unique de la journée"
+      - name: dt_calendar
+        description: "Date du calendrier"
+      - name: dt_debut_mois
+        description: "Premier jour du mois"
+
+  - name: gold_dim_emprunteur
+    description: "Données provenant de la table dim_emprunteur de silver, enrichies du type et du statut"
+    columns:
+      - name: id_dim_emprunteur
+        description: "Identifiant unique de l’emprunteur"
+      - name: cd_type_emprunteur
+        description: "Code du type d’emprunteur"
+      - name: cd_statut_emprunteur
+        description: "Code du statut de l’emprunteur"
+
+  - name: gold_dim_type_pret
+    description: "Données provenant de la table dim_type_pret de silver"
+    columns:
+      - name: id_dim_type_pret
+        description: "Identifiant unique du type de prêt"
+      - name: cd_type_pret
+        description: "Code du type de prêt"
+      - name: lb_type_pret
+        description: "Libellé du type de prêt"
+
+  - name: gold_dim_statut_pret
+    description: "Données provenant de la table dim_statut_pret de silver"
+    columns:
+      - name: id_dim_statut_pret
+        description: "Identifiant unique du statut du prêt"
+      - name: cd_statut_pret
+        description: "Code du statut du prêt"
+      - name: lb_statut_pret
+        description: "Libellé du statut du prêt"
+
+  - name: gold_dim_periodicite_remboursement
+    description: "Données provenant de la table dim_periodicite_remboursement de silver"
+    columns:
+      - name: id_dim_periodicite_remboursement
+        description: "Identifiant unique de la périodicité de remboursement"
+      - name: cd_periodicite_remboursement
+        description: "Code de la périodicité de remboursement"
+      - name: lb_periodicite_remboursement
+        description: "Libellé de la périodicité de remboursement"
+
+  - name: gold_dim_mode_remboursement
+    description: "Données provenant de la table dim_mode_remboursement de silver"
+    columns:
+      - name: id_dim_mode_remboursement
+        description: "Identifiant unique du mode de remboursement"
+      - name: cd_mode_remboursement
+        description: "Code du mode de remboursement"
+      - name: lb_mode_remboursement
+        description: "Libellé du mode de remboursement"
+
+  - name: gold_fact_pret
+    description: "Données provenant de la table fact_pret de silver. Une ligne par prêt."
+    columns:
+      - name: id_pret
+        description: "Identifiant unique du prêt"
+        tests:
+          - not_null
+          - unique
+      - name: id_dim_calendar
+        description: "Identifiant de la date du prêt"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_emprunteur
+        description: "Identifiant de l’emprunteur"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_emprunteur')
+                field: id_dim_emprunteur
+      - name: id_dim_type_pret
+        description: "Identifiant du type de prêt"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_type_pret')
+                field: id_dim_type_pret
+      - name: id_dim_statut_pret
+        description: "Identifiant du statut du prêt"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_statut_pret')
+                field: id_dim_statut_pret
+      - name: id_dim_periodicite_remboursement
+        description: "Identifiant de la périodicité de remboursement"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_periodicite_remboursement')
+                field: id_dim_periodicite_remboursement
+      - name: mt_pret
+        description: "Montant du prêt en euros"
+      - name: tx_interet_pret
+        description: "Taux d’intérêt exprimé en pourcentage"
+
+  - name: gold_fact_remboursement
+    description: "Données provenant de la table fact_remboursement de silver. Une ligne par remboursement."
+    columns:
+      - name: id_remboursement
+        description: "Identifiant unique du remboursement"
+        tests:
+          - not_null
+          - unique
+      - name: id_dim_calendar
+        description: "Identifiant de la date du remboursement"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_calendar_pret
+        description: "Identifiant de la date du prêt associé"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_calendar')
+                field: id_dim_calendar
+      - name: id_dim_emprunteur
+        description: "Identifiant de l’emprunteur"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_emprunteur')
+                field: id_dim_emprunteur
+      - name: id_dim_type_pret
+        description: "Identifiant du type de prêt"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_type_pret')
+                field: id_dim_type_pret
+      - name: id_dim_statut_pret
+        description: "Identifiant du statut du prêt"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_statut_pret')
+                field: id_dim_statut_pret
+      - name: id_dim_periodicite_remboursement
+        description: "Identifiant de la périodicité de remboursement"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_periodicite_remboursement')
+                field: id_dim_periodicite_remboursement
+      - name: id_dim_mode_remboursement
+        description: "Identifiant du mode de remboursement"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_dim_mode_remboursement')
+                field: id_dim_mode_remboursement
+      - name: mt_rembourse
+        description: "Montant remboursé en euros"
+

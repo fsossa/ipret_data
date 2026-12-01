@@ -1,0 +1,86 @@
+version: 2
+
+unit_tests:
+  - name: pret_normalise_montants_dates_et_classe_doublons
+    description: "Les deux représentations de l’euro sont acceptées et une version valide prime sur un doublon invalide."
+    model: _stg_pret_deduplicated
+    given:
+      - input: source('bronze', 'tb_pret')
+        format: sql
+        rows: |
+          select
+              column1 as id_pret,
+              column2 as dt_pret,
+              replace(column3, '<euro>', chr(128)) as mt_pret,
+              '12' as nb_duree_remboursement,
+              ' 3,25 % ' as tx_interet_pret,
+              ' immo ' as cd_type_pret,
+              ' E01 ' as id_emprunteur,
+              ' actif ' as cd_statut_pret,
+              ' mens ' as cd_periodicite_remboursement
+          from values
+              (' P01 ', '10/01/24', '1 234,50 <euro>'),
+              ('P01', '2024-01-09', 'inconnu'),
+              ('P02', '29.02.2024', '2 345,67 €'),
+              ('P03', '31/02/2024', '500'),
+              ('P04', '2024-02-29', 'inconnu')
+    expect:
+      rows:
+        - {id_pret: P01, dt_pret: '2024-01-10', mt_pret: 1234.50, tx_interet_pret: 3.25, cd_type_pret: IMMO, id_emprunteur: E01, rn: 1, validation_error: null}
+        - {id_pret: P01, dt_pret: '2024-01-09', mt_pret: null, tx_interet_pret: 3.25, cd_type_pret: IMMO, id_emprunteur: E01, rn: 2, validation_error: 'missing or invalid loan amount'}
+        - {id_pret: P02, dt_pret: '2024-02-29', mt_pret: 2345.67, tx_interet_pret: 3.25, cd_type_pret: IMMO, id_emprunteur: E01, rn: 1, validation_error: null}
+        - {id_pret: P03, dt_pret: null, mt_pret: 500.00, tx_interet_pret: 3.25, cd_type_pret: IMMO, id_emprunteur: E01, rn: 1, validation_error: 'missing or invalid loan date'}
+        - {id_pret: P04, dt_pret: '2024-02-29', mt_pret: null, tx_interet_pret: 3.25, cd_type_pret: IMMO, id_emprunteur: E01, rn: 1, validation_error: 'missing or invalid loan amount'}
+
+  - name: pret_staging_garde_la_ligne_valide_de_rang_un
+    description: "La vue conserve un seul prêt par identifiant et écarte la ligne de rang un dont le montant est absent."
+    model: stg_pret
+    given:
+      - input: ref('_stg_pret_deduplicated')
+        format: csv
+        rows: |
+          id_pret,dt_pret,mt_pret,nb_duree_remboursement,tx_interet_pret,cd_type_pret,id_emprunteur,cd_statut_pret,cd_periodicite_remboursement,rn
+          P01,2024-01-10,1234.50,12,3.25,IMMO,E01,ACTIF,MENS,1
+          P01,2024-01-10,9999.00,12,3.25,IMMO,E01,ACTIF,MENS,2
+          P02,2024-01-10,,12,3.25,IMMO,E01,ACTIF,MENS,1
+    expect:
+      rows:
+        - {id_pret: P01, mt_pret: 1234.50}
+
+  - name: remboursement_normalise_montant_capital_et_interets
+    description: "Un euro mal décodé est accepté dans chacune des trois colonnes monétaires. Un montant illisible reste invalide."
+    model: _stg_remboursement_deduplicated
+    given:
+      - input: source('bronze', 'tb_remboursement')
+        format: sql
+        rows: |
+          select
+              column1 as id_remboursement,
+              column2 as dt_remboursement,
+              replace(column3, '<euro>', chr(128)) as mt_rembourse,
+              replace(column4, '<euro>', chr(128)) as mt_capital_paye,
+              replace(column5, '<euro>', chr(128)) as mt_interet_paye,
+              ' vir ' as cd_mode_remboursement,
+              ' P01 ' as id_pret
+          from values
+              ('R01', '15.02.2024', '1 020,50 <euro>', '1 000,00 <euro>', '20,50 <euro>'),
+              ('R02', '15/02/24', '50,00 €', 'inconnu', '0,00 €')
+    expect:
+      rows:
+        - {id_remboursement: R01, dt_remboursement: '2024-02-15', mt_rembourse: 1020.50, mt_capital_paye: 1000.00, mt_interet_paye: 20.50, cd_mode_remboursement: VIR, id_pret: P01, validation_error: null}
+        - {id_remboursement: R02, dt_remboursement: '2024-02-15', mt_rembourse: 50.00, mt_capital_paye: null, mt_interet_paye: 0.00, cd_mode_remboursement: VIR, id_pret: P01, validation_error: 'missing or invalid paid principal'}
+
+  - name: emprunteur_normalise_les_champs_et_classe_doublons
+    description: "Les coordonnées facultatives peuvent rester vides. Une date de naissance invalide relègue le doublon au second rang."
+    model: _stg_emprunteur_deduplicated
+    given:
+      - input: source('bronze', 'tb_emprunteur')
+        format: csv
+        rows: |
+          id_emprunteur,lb_civilite_emprunteur,lb_nom_emprunteur,lb_prenom_emprunteur,dt_naissance_emprunteur,lb_email_emprunteur,cd_postal_emprunteur,cd_type_emprunteur,cd_statut_emprunteur
+          " E01 ",-,"  DE  TEST ",aLEx,29/02/2000,N/A,NULL,part,actif
+          E01,-,DE TEST,Alex,31/02/2000,N/A,NULL,part,actif
+    expect:
+      rows:
+        - {id_emprunteur: E01, lb_nom_emprunteur: De Test, lb_prenom_emprunteur: Alex, dt_naissance_emprunteur: '2000-02-29', lb_email_emprunteur: null, cd_postal_emprunteur: null, rn: 1, validation_error: null}
+        - {id_emprunteur: E01, lb_nom_emprunteur: De Test, lb_prenom_emprunteur: Alex, dt_naissance_emprunteur: null, lb_email_emprunteur: null, cd_postal_emprunteur: null, rn: 2, validation_error: 'missing or invalid birth date'}

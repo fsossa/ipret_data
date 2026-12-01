@@ -1,0 +1,97 @@
+version: 2
+
+unit_tests:
+  - name: emprunteur_silver_expose_les_versions_du_snapshot
+    description: "Silver conserve les versions historiques, la version courante et un emprunteur sans correspondance postale."
+    model: dim_emprunteur
+    given:
+      - input: ref('snap_emprunteur')
+        format: csv
+        rows: |
+          id_emprunteur,dbt_scd_id,dbt_valid_from,dbt_valid_to,cd_postal_emprunteur,cd_type_emprunteur,cd_statut_emprunteur
+          E01,V01,2024-01-01 00:00:00,2025-01-01 00:00:00,75001,PART,ACTIF
+          E01,V02,2025-01-01 00:00:00,,69001,PART,ACTIF
+          E02,V03,2025-01-01 00:00:00,,,ACTIF
+          E03,V04,2025-01-01 00:00:00,,00000,PART,ACTIF
+      - input: ref('dim_postal_code')
+        rows:
+          - {id_dim_postal_code: 11, cd_postal: '75001'}
+          - {id_dim_postal_code: 22, cd_postal: '69001'}
+      - input: ref('dim_type_emprunteur')
+        rows:
+          - {id_dim_type_emprunteur: 1, cd_type_emprunteur: PART}
+      - input: ref('dim_statut_emprunteur')
+        rows:
+          - {id_dim_statut_emprunteur: 2, cd_statut_emprunteur: ACTIF}
+    expect:
+      rows:
+        - {id_emprunteur: E01, is_current_version: 0, id_dim_postal_code: 11}
+        - {id_emprunteur: E01, is_current_version: 1, id_dim_postal_code: 22}
+        - {id_emprunteur: E03, is_current_version: 1, id_dim_postal_code: null}
+
+  - name: fait_pret_rattache_la_bonne_version_emprunteur
+    description: "Un prêt ne produit qu’une ligne. La date choisit la version de l’emprunteur, avec repli sur la plus ancienne pour les prêts antérieurs au snapshot."
+    model: fact_pret
+    given:
+      - input: ref('stg_pret')
+        format: csv
+        rows: |
+          id_pret,dt_pret,id_emprunteur,cd_type_pret,cd_statut_pret,cd_periodicite_remboursement,mt_pret,nb_duree_remboursement,tx_interet_pret
+          P01,2023-12-01,E01,IMMO,ACTIF,MENS,100,12,3.25
+          P02,2024-12-31,E01,IMMO,ACTIF,MENS,200,12,3.25
+          P03,2025-01-01,E01,IMMO,ACTIF,MENS,300,12,3.25
+          P04,2025-01-01,INCONNU,IMMO,ACTIF,MENS,400,12,3.25
+      - input: ref('dim_emprunteur')
+        rows:
+          - {id_emprunteur: E01, id_dim_emprunteur: 11, valid_from: '2024-01-01 00:00:00', valid_to: '2025-01-01 00:00:00'}
+          - {id_emprunteur: E01, id_dim_emprunteur: 12, valid_from: '2025-01-01 00:00:00', valid_to: null}
+      - input: ref('dim_type_pret')
+        rows:
+          - {cd_type_pret: IMMO, id_dim_type_pret: 21}
+      - input: ref('dim_statut_pret')
+        rows:
+          - {cd_statut_pret: ACTIF, id_dim_statut_pret: 31}
+      - input: ref('dim_periodicite_remboursement')
+        rows:
+          - {cd_periodicite_remboursement: MENS, id_dim_periodicite_remboursement: 41}
+      - input: ref('dim_calendar')
+        rows:
+          - {dt_calendar: '2023-12-01', id_dim_calendar: 51}
+          - {dt_calendar: '2024-12-31', id_dim_calendar: 52}
+          - {dt_calendar: '2025-01-01', id_dim_calendar: 53}
+    expect:
+      rows:
+        - {id_pret: P01, id_dim_emprunteur: 11, id_dim_calendar: 51, mt_pret: 100}
+        - {id_pret: P02, id_dim_emprunteur: 11, id_dim_calendar: 52, mt_pret: 200}
+        - {id_pret: P03, id_dim_emprunteur: 12, id_dim_calendar: 53, mt_pret: 300}
+
+  - name: fait_remboursement_herite_des_cles_du_pret
+    description: "Deux remboursements du même prêt restent distincts. Un prêt ou un mode inconnu écarte le remboursement."
+    model: fact_remboursement
+    given:
+      - input: ref('stg_remboursement')
+        format: csv
+        rows: |
+          id_remboursement,dt_remboursement,id_pret,cd_mode_remboursement,mt_rembourse,mt_capital_paye,mt_interet_paye
+          R01,2025-03-01,P01,VIR,55,51,4
+          R02,2025-03-01,P01,VIR,60,56,4
+          R03,2025-03-01,INCONNU,VIR,10,9,1
+          R04,2025-03-01,P01,INCONNU,10,9,1
+      - input: ref('fact_pret')
+        rows:
+          - id_pret: P01
+            id_dim_calendar: 51
+            id_dim_emprunteur: 11
+            id_dim_type_pret: 21
+            id_dim_statut_pret: 31
+            id_dim_periodicite_remboursement: 41
+      - input: ref('dim_mode_remboursement')
+        rows:
+          - {cd_mode_remboursement: VIR, id_dim_mode_remboursement: 61}
+      - input: ref('dim_calendar')
+        rows:
+          - {dt_calendar: '2025-03-01', id_dim_calendar: 52}
+    expect:
+      rows:
+        - {id_remboursement: R01, id_dim_calendar: 52, id_dim_calendar_pret: 51, id_dim_emprunteur: 11, id_dim_mode_remboursement: 61, mt_rembourse: 55}
+        - {id_remboursement: R02, id_dim_calendar: 52, id_dim_calendar_pret: 51, id_dim_emprunteur: 11, id_dim_mode_remboursement: 61, mt_rembourse: 60}
