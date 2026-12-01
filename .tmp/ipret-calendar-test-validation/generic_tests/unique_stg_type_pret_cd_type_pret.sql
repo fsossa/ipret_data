@@ -1,0 +1,1 @@
+{{ test_unique(column_name="cd_type_pret", model=get_where_subquery(ref('stg_type_pret'))) }}

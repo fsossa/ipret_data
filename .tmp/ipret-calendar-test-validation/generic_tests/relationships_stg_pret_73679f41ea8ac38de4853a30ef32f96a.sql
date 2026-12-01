@@ -1,0 +1,1 @@
+{{ test_relationships(column_name="cd_statut_pret", field="cd_statut_pret", model=get_where_subquery(ref('stg_pret')), to=ref('stg_statut_pret')) }}{{ config({"meta":{},"severity":"WARN","tags":[]}) }}

@@ -1,0 +1,1 @@
+{{ test_relationships(column_name="cd_mode_remboursement", field="cd_mode_remboursement", model=get_where_subquery(ref('stg_remboursement')), to=ref('stg_mode_remboursement')) }}{{ config({"meta":{},"severity":"WARN","tags":[]}) }}

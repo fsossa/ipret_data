@@ -1,0 +1,1 @@
+{{ test_not_null(column_name="nb_duree_remboursement", model=get_where_subquery(ref('stg_pret'))) }}

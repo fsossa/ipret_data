@@ -1,0 +1,1 @@
+{{ test_unique(column_name="cd_statut_emprunteur", model=get_where_subquery(ref('stg_statut_emprunteur'))) }}

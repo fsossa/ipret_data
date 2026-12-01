@@ -1,0 +1,1 @@
+{{ test_not_null(column_name="lb_prenom_emprunteur", model=get_where_subquery(ref('stg_emprunteur'))) }}

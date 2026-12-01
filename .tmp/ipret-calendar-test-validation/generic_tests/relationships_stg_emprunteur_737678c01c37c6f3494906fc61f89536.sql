@@ -1,0 +1,1 @@
+{{ test_relationships(column_name="cd_type_emprunteur", field="cd_type_emprunteur", model=get_where_subquery(ref('stg_emprunteur')), to=ref('stg_type_emprunteur')) }}{{ config({"meta":{},"severity":"WARN","tags":[]}) }}

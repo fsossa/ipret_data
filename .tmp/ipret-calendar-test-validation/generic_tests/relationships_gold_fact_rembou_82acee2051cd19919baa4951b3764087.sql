@@ -1,0 +1,1 @@
+{{ test_relationships(column_name="id_dim_calendar", field="id_dim_calendar", model=get_where_subquery(ref('gold_fact_remboursement')), to=ref('gold_dim_calendar')) }}

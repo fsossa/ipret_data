@@ -130,14 +130,6 @@ models:
               arguments:
                 to: ref('gold_dim_calendar')
                 field: id_dim_calendar
-      - name: id_dim_calendar_pret
-        description: "Identifiant de la date du prêt associé"
-        tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('gold_dim_calendar')
-                field: id_dim_calendar
       - name: id_dim_emprunteur
         description: "Identifiant de l’emprunteur"
         tests:

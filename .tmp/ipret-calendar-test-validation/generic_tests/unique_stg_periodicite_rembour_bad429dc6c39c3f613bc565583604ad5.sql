@@ -1,0 +1,1 @@
+{{ test_unique(column_name="cd_periodicite_remboursement", model=get_where_subquery(ref('stg_periodicite_remboursement'))) }}

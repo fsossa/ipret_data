@@ -1,0 +1,1 @@
+{{ test_not_null(column_name="id_pret", model=get_where_subquery(ref('gold_fact_pret'))) }}

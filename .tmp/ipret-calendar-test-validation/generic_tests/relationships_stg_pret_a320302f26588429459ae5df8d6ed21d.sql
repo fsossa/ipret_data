@@ -1,0 +1,1 @@
+{{ test_relationships(column_name="cd_periodicite_remboursement", field="cd_periodicite_remboursement", model=get_where_subquery(ref('stg_pret')), to=ref('stg_periodicite_remboursement')) }}{{ config({"meta":{},"severity":"WARN","tags":[]}) }}
